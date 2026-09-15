@@ -1,0 +1,39 @@
+# ---- simulation ----
+*.vvp
+*.vcd
+*.fst
+*.ghw
+sim.vvp
+waves.vcd
+
+# ---- Vivado ----
+synth_out/
+xsim.dir/
+.Xil/
+*.jou
+*.log
+*.pb
+*.wdb
+*.str
+*.dcp
+*.rpt
+vivado*.backup.jou
+vivado*.backup.log
+usage_statistics_webtalk*
+
+# ---- Vivado project mode (if you ever create one) ----
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
+*.xpr
+
+# ---- editors / OS ----
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

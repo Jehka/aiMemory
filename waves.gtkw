@@ -1,0 +1,37 @@
+# GTKWave save file -- File > Read Save File, or: gtkwave waves.vcd waves.gtkw
+# Opens at the start of phase A in the gated run.
+# Signals in the order that makes the design readable.
+[timestart] 41610000
+@28
+tb_ai_memory.wv_cfg[7:0]
+tb_ai_memory.wv_phase[7:0]
+@200
+-
+@28
+tb_ai_memory.clk
+tb_ai_memory.req_valid
+tb_ai_memory.dut.req_ready
+tb_ai_memory.req_we
+tb_ai_memory.req_addr[5:0]
+tb_ai_memory.req_sid[1:0]
+@200
+-
+@28
+tb_ai_memory.dut.resp_valid
+tb_ai_memory.dut.resp_hit
+tb_ai_memory.dut.resp_data[15:0]
+@200
+-
+@28
+tb_ai_memory.dut.pred_addr[5:0]
+tb_ai_memory.dut.pred_valid
+tb_ai_memory.dut.prefetch_en
+tb_ai_memory.dut.pf_launch
+tb_ai_memory.dut.probing
+@200
+-
+@28
+tb_ai_memory.dut.pf_v[0]
+tb_ai_memory.dut.pf_v[1]
+tb_ai_memory.dut.pf_a[0][5:0]
+tb_ai_memory.dut.pf_a[1][5:0]
