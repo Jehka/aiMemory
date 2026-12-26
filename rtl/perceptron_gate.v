@@ -91,7 +91,17 @@ module perceptron_gate #(
         end
     endfunction
 
-    wire signed [WW+3:0] y_now     = dot(x_now);
+    // Written out here instead of calling dot(). A function that reads w[] and
+    // w_bias from module scope does not wake a continuous assignment when they
+    // change, so simulation kept scoring with old weights. always @* does wake.
+    // Synthesis builds the same logic either way.
+    integer m;
+    reg signed [WW+3:0] y_now;
+    always @* begin
+        y_now = w_bias;
+        for (m = 0; m < NF; m = m + 1)
+            y_now = y_now + (x_now[m] ? w[m] : -w[m]);
+    end
     wire                 y_says_go = (y_now >= 0);
 
     //------------------------------------------------------------------

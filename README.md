@@ -59,6 +59,10 @@ configurations: plain memory, ungated stride prefetcher, and perceptron-gated.
 <!-- 02 -->
 ![Simulation results](docs/img/02-sim-results.png)
 
+The screenshot predates [fix 5](#5-the-simulator-was-scoring-with-old-weights), which changed
+the gated run's tagged-streams row and its prefetch total. The tables below are current, from
+[docs/sim-results.txt](docs/sim-results.txt). `REPORT.md` and `REPORT.pdf` also keep the earlier figures.
+
 ### Latency
 
 | Access pattern | Baseline | Gated | Hit rate |
@@ -68,11 +72,11 @@ configurations: plain memory, ungated stride prefetcher, and perceptron-gated.
 | pseudo-random | 2.00 cyc | 1.93 | 6 % |
 | dependent (pointer-chase) | 2.00 cyc | **1.05** | 94 % |
 | bursty (runs of 4, then a jump) | 2.00 cyc | **1.58** | 41 % |
-| 3 interleaved streams, tagged | 2.00 cyc | **1.35** | 64 % |
+| 3 interleaved streams, tagged | 2.00 cyc | **1.27** | 72 % |
 | 3 interleaved streams, untagged | 2.00 cyc | 1.94 | 5 % |
-| **overall, 832 reads** | **2.00 cyc** | **1.44** | 56 % |
+| **overall, 832 reads** | **2.00 cyc** | **1.43** | 57 % |
 
-**28 % lower mean read latency**, ~48 % on cleanly strided access. The random row is
+**28.6 % lower mean read latency**, ~48 % on cleanly strided access. The random row is
 the important negative result: on unpredictable traffic the design doesn't degrade,
 it stops trying.
 
@@ -84,9 +88,9 @@ which is exactly how a single global stride detector sees the world:
 
 | 3 interleaved streams | Untagged (one detector) | **Tagged (table)** |
 |---|---|---|
-| prefetches issued | 3 | **98** |
-| hit rate | 5 % | **64 %** |
-| mean latency | 1.94 cyc | **1.35 cyc** |
+| prefetches issued | 3 | **110** |
+| hit rate | 5 % | **72 %** |
+| mean latency | 1.94 cyc | **1.27 cyc** |
 
 With one detector, every delta is the gap *between* streams rather than the stride
 *within* any of them. Confidence never saturates, the prefetcher goes quiet, and
@@ -104,12 +108,12 @@ justifies the gate existing at all:
 | | Baseline | Ungated prefetch | **Gated** |
 |---|---|---|---|
 | array activations | 896 | 961 (+7.3 %) | **931 (+3.9 %)** |
-| prefetches issued | 0 | 574 | 499 |
+| prefetches issued | 0 | 574 | 511 |
 | prefetches wasted | 0 | 65 | **35** |
-| prefetch accuracy | — | 88.7 % | **93.0 %** |
-| mean read latency | 2.00 cyc | 1.38 cyc | 1.44 cyc |
+| prefetch accuracy | — | 88.7 % | **93.2 %** |
+| mean read latency | 2.00 cyc | 1.38 cyc | 1.43 cyc |
 
-**The gate gives up 3 points of latency benefit and cuts speculative energy overhead
+**The gate gives up 2 points of latency benefit and cuts speculative energy overhead
 by 47 %.**
 
 The bursty pattern isolates the mechanism, because it is built to fool a saturating
@@ -186,7 +190,7 @@ build. The memory system proper is ~391 registers.
 
 ---
 
-## Three problems worth reading about
+## Five problems worth reading about
 
 The parts of this that weren't obvious from the block diagram.
 
@@ -228,7 +232,7 @@ the buffer was simply a quarter of its nominal size, and 105 of 132 prefetches w
 being evicted before use.
 
 Fix: derive the index width from the parameter (`$clog2(PF_ENTRIES)`). The
-interleaved-stream hit rate went 17 % → 64 % on the same RTL otherwise. Worth
+interleaved-stream hit rate went 17 % → 64 % on the same RTL otherwise (72 % after fix 5). Worth
 remembering that a parameter is only parameterised as far as the widths that depend
 on it.
 
@@ -273,6 +277,22 @@ area cost of a hardware perceptron is trivial; what constrains it is that the le
 rule closes a loop through the weights, which has to be broken by pipelining rather
 than by narrowing the arithmetic.
 
+### 5. The simulator was scoring with old weights
+
+The live score was written as `assign y_now = dot(x_now)`, where `dot()` read the weights
+from module scope. A continuous assignment only wakes when something in its own expression
+changes, and the weights weren't in it. So after every training step, simulation kept using
+the old score until the features next changed. Synthesis has no such notion and built the
+right circuit, so the simulation and the hardware disagreed.
+
+It showed up when an independent model of the design made different prefetches. A netlist of
+the gate synthesised with Yosys sided with the model.
+
+Fix: write the sum in an `always @*` block, which does watch the weights. Yosys proves the old
+and new gates equivalent, so the implementation results above still stand. Simulation now matches
+the netlist on every prefetch and hit. On tagged streams the hit rate went 64 % → 72 %; overall
+latency went 1.44 → 1.43 cycles.
+
 ---
 
 ## Running it
@@ -314,6 +334,7 @@ tb/
 synth/
   synth_ooc.tcl        synth + implement + reports, one command
   ai_memory.xdc        constraints
+docs/sim-results.txt   current simulation output
 REPORT.md              full write-up with methodology and analysis
 ```
 

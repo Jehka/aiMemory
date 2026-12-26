@@ -1,0 +1,36 @@
+
+=== BASELINE (plain 64x16 memory) ===
+  A stride +1  | reads 128 | hits   0 (  0%) | pf issued   0 | evicted   0 | array rd 128 | avg lat 2.00 cyc | 264 cyc
+  B stride +3  | reads  96 | hits   0 (  0%) | pf issued   0 | evicted   0 | array rd  96 | avg lat 2.00 cyc | 200 cyc
+  C random     | reads  96 | hits   0 (  0%) | pf issued   0 | evicted   0 | array rd  96 | avg lat 2.00 cyc | 200 cyc
+  D dependent  | reads  96 | hits   0 (  0%) | pf issued   0 | evicted   0 | array rd  96 | avg lat 2.00 cyc | 392 cyc
+  E bursty     | reads 128 | hits   0 (  0%) | pf issued   0 | evicted   0 | array rd 128 | avg lat 2.00 cyc | 264 cyc
+  streams tagged   | reads 144 | hits   0 (  0%) | pf issued   0 | evicted   0 | array rd 144 | avg lat 2.00 cyc | 296 cyc
+  streams untagged | reads 144 | hits   0 (  0%) | pf issued   0 | evicted   0 | array rd 144 | avg lat 2.00 cyc | 296 cyc
+  stalls 0 cycles
+  totals: reads 832  pf issued 0  pf wasted 0  array activations 896 (rd 832 + wr 64)
+
+=== UNGATED (stride prefetch, perceptron bypassed) ===
+  A stride +1  | reads 128 | hits 123 ( 96%) | pf issued 125 | evicted   0 | array rd 130 | avg lat 1.03 cyc | 264 cyc
+  B stride +3  | reads  96 | hits  90 ( 93%) | pf issued  94 | evicted   4 | array rd 100 | avg lat 1.06 cyc | 200 cyc
+  C random     | reads  96 | hits   4 (  4%) | pf issued   2 | evicted   0 | array rd  94 | avg lat 1.95 cyc | 200 cyc
+  D dependent  | reads  96 | hits  91 ( 94%) | pf issued  93 | evicted   0 | array rd  98 | avg lat 1.05 cyc | 301 cyc
+  E bursty     | reads 128 | hits  67 ( 52%) | pf issued 125 | evicted  56 | array rd 186 | avg lat 1.47 cyc | 264 cyc
+  streams tagged   | reads 144 | hits 126 ( 87%) | pf issued 132 | evicted   4 | array rd 150 | avg lat 1.12 cyc | 296 cyc
+  streams untagged | reads 144 | hits   8 (  5%) | pf issued   3 | evicted   1 | array rd 139 | avg lat 1.94 cyc | 296 cyc
+  stalls 0 cycles
+  totals: reads 832  pf issued 574  pf wasted 65  array activations 961 (rd 897 + wr 64)
+
+=== AI-ASSISTED (stride prefetch + perceptron gate) ===
+  A stride +1  | reads 128 | hits 123 ( 96%) | pf issued 125 | evicted   0 | array rd 130 | avg lat 1.03 cyc | 264 cyc
+  B stride +3  | reads  96 | hits  90 ( 93%) | pf issued  92 | evicted   2 | array rd  98 | avg lat 1.06 cyc | 200 cyc
+  C random     | reads  96 | hits   6 (  6%) | pf issued   4 | evicted   0 | array rd  94 | avg lat 1.93 cyc | 200 cyc
+  D dependent  | reads  96 | hits  91 ( 94%) | pf issued  93 | evicted   0 | array rd  98 | avg lat 1.05 cyc | 301 cyc
+  E bursty     | reads 128 | hits  53 ( 41%) | pf issued  84 | evicted  32 | array rd 159 | avg lat 1.58 cyc | 264 cyc
+  streams tagged   | reads 144 | hits 105 ( 72%) | pf issued 110 | evicted   0 | array rd 149 | avg lat 1.27 cyc | 296 cyc
+  streams untagged | reads 144 | hits   8 (  5%) | pf issued   3 | evicted   1 | array rd 139 | avg lat 1.94 cyc | 296 cyc
+  stalls 0 cycles
+  totals: reads 832  pf issued 511  pf wasted 35  array activations 931 (rd 867 + wr 64)
+
+PASS -- 2496 responses checked, 0 data mismatches
+
